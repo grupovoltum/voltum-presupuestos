@@ -440,7 +440,7 @@
       <div class="fld"><label for="f_fecha">Fecha</label><input id="f_fecha" type="date"></div>
     </div>
     <div class="fld" style="margin-top:14px"><label for="f_notas">Notas / condiciones</label><textarea id="f_notas" class="notas-in" rows="2" placeholder="Condiciones, validez, aclaraciones…"></textarea></div>
-    <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;align-items:end"><div class="fld"><label for="f_ajuste">Ajuste por índice CAC (se aclara en las notas)</label><select id="f_ajuste" class="sel-in"><option value="trimestral">Trimestral (cada 3 meses)</option><option value="cuatrimestral">Cuatrimestral (cada 4 meses)</option><option value="ninguno">Sin ajuste</option></select></div><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer;padding:6px 0"><input type="checkbox" id="f_ajusteActivo" style="width:18px;height:18px"> El cliente aceptó: activar el ajuste automático en la Caja</label></div>
+    <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 24px;align-items:end"><div class="fld"><label for="f_ajuste">Ajuste por índice CAC (se aclara en las notas)</label><select id="f_ajuste" class="sel-in"><option value="trimestral">Trimestral (cada 3 meses)</option><option value="cuatrimestral">Cuatrimestral (cada 4 meses)</option><option value="ninguno">Sin ajuste</option></select></div><label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer;padding:6px 0"><input type="checkbox" id="f_ajusteActivo" style="width:18px;height:18px"> Activar el ajuste automático en la Caja</label></div>
   </div>
 
   <div class="section-h">
@@ -1066,7 +1066,7 @@
 
     var aj=document.getElementById("f_ajuste"), ajA=document.getElementById("f_ajusteActivo");
     if(aj){ aj.value=state.ajuste||"trimestral"; if(!state.ajuste)state.ajuste=aj.value; aj.onchange=function(){ state.ajuste=aj.value; if(aj.value==="ninguno"){state.ajusteActivo=false; ajA.checked=false;} save(); }; }
-    if(ajA){ ajA.checked=!!state.ajusteActivo; ajA.onchange=function(){ if(ajA.checked&&state.ajuste==="ninguno"){ alert("Elegí primero si el ajuste es trimestral o cuatrimestral."); ajA.checked=false; return; } state.ajusteActivo=ajA.checked; save(); }; }
+    if(ajA){ ajA.checked=(state.ajusteActivo!==false && state.ajuste!=="ninguno"); ajA.onchange=function(){ if(ajA.checked&&state.ajuste==="ninguno"){ alert("Elegí primero si el ajuste es trimestral o cuatrimestral."); ajA.checked=false; return; } state.ajusteActivo=ajA.checked; save(); }; }
 
     var iva=document.getElementById("ivaChk");
     iva.checked=!!state.iva;
@@ -1435,7 +1435,7 @@
     var _ambientes=_names.map(function(nombre){var bocas={};state.items.forEach(function(it){ if((it.unidad||"")!=="boca")return; if((((it.ambiente||"").trim())||"General")!==nombre)return; var tObra=AMB_MAP[it.tipo]||(it.nombre||"Boca"); bocas[tObra]=(bocas[tObra]||0)+(Number(it.cant)||0); _tiposSet[tObra]=1; });return {id:cajaUID(),nombre:nombre,bocas:bocas,tareas:{}};});
     var _tiposArr=Object.keys(_tiposSet);
     preCli.then(function(){
-      return db.collection("obras").doc(obraId).set({id:obraId,nombre:obra,clienteId:cliId,valor:total,inicio:hoyISO(),estado:"pendiente",notas:"Creada desde Presupuesto"+(state.num?(" N° "+state.num):""),ajusteTipo:(state.ajusteActivo&&state.ajuste&&state.ajuste!=="ninguno")?state.ajuste:"ninguno",fechaCotizacion:state.fecha||hoyISO()});
+      return db.collection("obras").doc(obraId).set({id:obraId,nombre:obra,clienteId:cliId,valor:total,inicio:hoyISO(),estado:"pendiente",notas:"Creada desde Presupuesto"+(state.num?(" N° "+state.num):""),ajusteTipo:(state.ajusteActivo!==false&&(state.ajuste||"trimestral")!=="ninguno")?(state.ajuste||"trimestral"):"ninguno",fechaCotizacion:state.fecha||hoyISO()});
     }).then(function(){
       return db.collection("obras_prod").doc(obraId).set({ambientes:_ambientes,tipos:_tiposArr,materiales:matList,tablero:tableroInfo,presupuesto:{total:total,num:(state.num||""),fecha:hoyISO()}},{merge:true});
     }).then(function(){
